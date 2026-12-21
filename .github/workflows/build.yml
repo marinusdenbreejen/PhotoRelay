@@ -24,18 +24,24 @@ jobs:
             ~/.cargo/registry
             target
           key: ${{ runner.os }}-${{ hashFiles('Cargo.toml') }}-${{ github.sha }}
-          restore-keys: ${{ runner.os }}-${{ hashFiles('Cargo.toml') }}-
+          restore-keys: |
+            ${{ runner.os }}-${{ hashFiles('Cargo.toml') }}-
+            ${{ runner.os }}-
       - run: cargo build --release --bin ${{ matrix.bin }}
       - run: cargo test --release --lib
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
           if ([Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("target/release/PhotoRelay.exe")) -match "vertdll\.dll") { throw "Incorrect WaitOnAddress import" }
+      - run: cargo fmt
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.bin }}
           path: |
             target/release/${{ matrix.file }}
             Cargo.lock
+            src
+            build.rs
+
 
 

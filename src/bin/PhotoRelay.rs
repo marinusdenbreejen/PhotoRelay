@@ -45,10 +45,17 @@ fn open_folder(){
     let s=state();
     if let Some(p)=s["folder"].as_str(){let _=Command::new("explorer.exe").arg(p).spawn();}
 }
+fn toast(msg:&str)->windows::core::Result<()>{
+    use windows::{core::HSTRING,Data::Xml::Dom::XmlDocument,UI::Notifications::{ToastNotification,ToastNotificationManager}};
+    let xml=XmlDocument::new()?;
+    let msg=msg.replace('&',"&amp;").replace('<',"&lt;").replace('>',"&gt;");
+    xml.LoadXml(&HSTRING::from(format!(r#"<toast><visual><binding template="ToastGeneric"><text>PhotoRelay</text><text>{msg}</text></binding></visual></toast>"#)))?;
+    let id=HSTRING::from("nl.photorelay.desktop");
+    let notifier=ToastNotificationManager::CreateToastNotifierWithId(&id)?;
+    notifier.Show(&ToastNotification::CreateToastNotification(&xml)?)
+}
 fn bell(msg:&str){
-    if state()["notify"]==true{
-        let _=winrt_notification::Toast::new(winrt_notification::Toast::POWERSHELL_APP_ID).title("PhotoRelay").text1(msg).show();
-    }
+    if state()["notify"]==true{let _=toast(msg);}
 }
 fn store(data:&[u8])->Result<()>{
     let ext=extension(data)?;
@@ -151,5 +158,6 @@ pub fn run()->Result<()>{
 fn main(){if let Err(e)=app::run(){let _=std::fs::write("startup-error.txt",e.to_string());}}
 #[cfg(not(windows))]
 fn main(){}
+
 
 
