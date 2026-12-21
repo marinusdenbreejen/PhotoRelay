@@ -2,6 +2,17 @@
 
 Deel JPEG- en PNG-foto’s vanuit Apple Opdrachten met alle verbonden Windows-computers op je eigen netwerk. Een Raspberry Pi geeft de foto’s direct door. Geen webserver, externe tunnel of offline wachtrij. De Mac-versie volgt later.
 
+## Shortcut ondertekenen op je Mac
+
+Open Terminal in de gekloonde repository en voer uit:
+
+```bash
+git pull --ff-only
+bash Onderteken.command
+```
+
+Finder toont **Naar computer.shortcut**. Zet dit bestand in iCloud Drive en open het op de iPhone. Koppel daarna de openbare SSH-sleutel zoals beschreven bij stap 8. De stappen 1 tot en met 7 zijn al ingebouwd. Apple ontvangt bij ondertekening de opdracht ter validatie.
+
 ## Gebruik op de iPhone
 
 1. Maak in **Opdrachten** de opdracht **Naar computer**. Schakel in de details **Toon in deelpaneel** in en beperk de invoer tot afbeeldingen.

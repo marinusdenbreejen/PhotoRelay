@@ -9,3 +9,5 @@ target/
 *.exe
 *.zip
 *.sig
+
+/Naar computer.shortcut
