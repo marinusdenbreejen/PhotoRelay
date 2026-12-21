@@ -17,7 +17,7 @@ jobs:
       - run: cargo test --release --bin PhotoRelay --lib --target aarch64-apple-darwin
         timeout-minutes: 5
       - run: cargo build --release --bin PhotoRelay --target x86_64-apple-darwin
-      - run: bash mac-build.sh
+      - run: bash -x mac-build.sh
       - name: Smoke test on macOS
         shell: bash
         run: |

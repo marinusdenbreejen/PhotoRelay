@@ -3,7 +3,7 @@ set -euo pipefail
 app="stage/PhotoRelay.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" PhotoRelay.iconset
 lipo -create target/{aarch64,x86_64}-apple-darwin/release/PhotoRelay -output "$app/Contents/MacOS/PhotoRelay"
-lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/PhotoRelay"
+lipo "$app/Contents/MacOS/PhotoRelay" -verify_arch arm64 x86_64
 for n in 16 32 128 256 512; do
   sips -z "$n" "$n" icons/icon.png --out "PhotoRelay.iconset/icon_${n}x${n}.png" >/dev/null
   sips -z "$((n*2))" "$((n*2))" icons/icon.png --out "PhotoRelay.iconset/icon_${n}x${n}@2x.png" >/dev/null
