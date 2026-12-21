@@ -1,5 +1,9 @@
 #![windows_subsystem = "windows"]
 #[cfg(windows)]
+#[link(name = "synchronization")]
+extern "system" {}
+
+#[cfg(windows)]
 mod app {
 use std::{io::{Write,Cursor},net::{TcpStream,ToSocketAddrs},time::{Duration,SystemTime,UNIX_EPOCH},sync::{Mutex,Arc},thread,path::{Path,PathBuf},fs,process::Command};
 use tauri::{Manager,menu::{Menu,MenuItem},tray::TrayIconBuilder};
@@ -147,4 +151,5 @@ pub fn run()->Result<()>{
 fn main(){if let Err(e)=app::run(){let _=std::fs::write("startup-error.txt",e.to_string());}}
 #[cfg(not(windows))]
 fn main(){}
+
 
