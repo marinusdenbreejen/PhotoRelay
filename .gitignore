@@ -11,3 +11,10 @@ target/
 *.sig
 
 /Naar computer.shortcut
+!/installers/PhotoRelay.dmg.sig
+*.pfx
+*.der
+.env.*
+*.key.*
+*.pk8
+*.mobileprovision

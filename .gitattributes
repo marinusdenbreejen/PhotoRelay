@@ -3,3 +3,5 @@
 *.png binary
 
 *.shortcut binary
+*.dmg binary
+*.sig binary
