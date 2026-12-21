@@ -3,7 +3,7 @@
 #[link(name = "synchronization")]
 extern "system" {}
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 mod app {
     use photorelay::*;
     use rustls::{ClientConfig, ClientConnection, StreamOwned};
@@ -23,9 +23,18 @@ mod app {
         tray::TrayIconBuilder,
         Manager,
     };
+    #[cfg(windows)]
     use winreg::{enums::*, RegKey};
     static STATE: Mutex<Value> = Mutex::new(Value::Null);
 
+    #[cfg(windows)]
+    #[tauri::command]
+    fn pair(response:String)->bool{let _=response;false}
+    #[tauri::command]
+    fn open_update(){
+        #[cfg(target_os="macos")]
+        if Path::new("PhotoRelay.dmg").exists(){let _=Command::new("/usr/bin/open").arg("PhotoRelay.dmg").spawn();}
+    }
     fn now() -> u64 {
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -34,13 +43,16 @@ mod app {
     }
     fn save_config(s: &Value) -> Result<()> {
         let mut v = s.clone();
-        for k in ["status", "update"] {
+        for k in ["status", "update","mac","request"] {
             v.as_object_mut().unwrap().remove(k);
         }
         fs::write("settings.tmp", serde_json::to_vec_pretty(&v)?)?;
         fs::rename("settings.tmp", "settings.json")?;
         Ok(())
     }
+    #[cfg(target_os="macos")]
+    include!("../mac.rs");
+    #[cfg(windows)]
     fn startup(enable: bool) -> Result<()> {
         let (k, _) = RegKey::predef(HKEY_CURRENT_USER)
             .create_subkey(r"Software\Microsoft\Windows\CurrentVersion\Run")?;
@@ -91,9 +103,10 @@ mod app {
     fn open_folder() {
         let s = state();
         if let Some(p) = s["folder"].as_str() {
-            let _ = Command::new("explorer.exe").arg(p).spawn();
+            let _ = Command::new(if cfg!(windows){"explorer.exe"}else{"/usr/bin/open"}).arg(p).spawn();
         }
     }
+    #[cfg(windows)]
     fn toast(msg: &str) -> windows::core::Result<()> {
         use windows::{
             core::HSTRING,
@@ -235,7 +248,10 @@ mod app {
         }
     }
     pub fn run() -> Result<()> {
+        #[cfg(windows)]
         std::env::set_current_dir(std::env::current_exe()?.parent().unwrap())?;
+        #[cfg(target_os="macos")]
+        prepare_mac()?;
         let mut s: Value = if Path::new("settings.json").exists() {
             serde_json::from_slice(&fs::read("settings.json")?)?
         } else {
@@ -251,10 +267,22 @@ mod app {
         };
         s["status"] = json!("Verbinden…");
         *STATE.lock().unwrap() = s;
-        tauri::Builder::default()
+
+        let builder=tauri::Builder::default();
+        #[cfg(target_os="macos")]
+        let builder=builder.plugin(tauri_plugin_notification::init());
+        builder
             .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
-            .invoke_handler(tauri::generate_handler![state, configure, open_folder])
+            .invoke_handler(tauri::generate_handler![state, configure, open_folder, pair, open_update])
             .setup(|app| {
+                #[cfg(target_os="macos")]
+                {
+                    app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                    let _=APP.set(app.handle().clone());
+                    let mut v=STATE.lock().unwrap();
+                    v["mac"]=json!(true);
+                    v["request"]=json!(request()?);
+                }
                 let open = MenuItem::with_id(app, "open", "PhotoRelay openen", true, None::<&str>)?;
                 let folder = MenuItem::with_id(app, "folder", "Ontvangstmap", true, None::<&str>)?;
                 let exit = MenuItem::with_id(app, "exit", "Afsluiten", true, None::<&str>)?;
@@ -270,16 +298,21 @@ mod app {
                         _ => {}
                     })
                     .build(app)?;
-                if !std::env::args().any(|a| a == "--tray") {
+                if !Path::new("device.der").exists() || !std::env::args().any(|a| a == "--tray") {
                     show(app.handle());
                 }
                 thread::spawn(|| loop {
+                    if !Path::new("device.der").exists(){
+                        STATE.lock().unwrap()["status"]=json!("Nog niet gekoppeld");
+                        thread::sleep(Duration::from_secs(2));continue
+                    }
                     let _ = listen();
                     STATE.lock().unwrap()["status"] = json!("Pi niet bereikbaar");
                     thread::sleep(Duration::from_secs(3));
                 });
                 thread::spawn(|| loop {
                     let msg = match update() {
+                        Ok(true) if cfg!(target_os="macos") => "Update beschikbaar",
                         Ok(true) => "Update klaar · herstart PhotoRelay",
                         Ok(false) => "Actueel",
                         Err(_) => "Updatecontrole mislukt",
@@ -303,11 +336,11 @@ mod app {
         Ok(())
     }
 }
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 fn main() {
     if let Err(e) = app::run() {
         let _ = std::fs::write("startup-error.txt", e.to_string());
     }
 }
-#[cfg(not(windows))]
+#[cfg(not(any(windows,target_os="macos")))]
 fn main() {}

@@ -115,7 +115,7 @@ pub fn update() -> Result<bool> {
         return Ok(false);
     }
     let tag = format!("v{}.{}.{}", v[0], v[1], v[2]);
-    let file = if cfg!(windows) {
+    let file = if cfg!(target_os = "macos") { "PhotoRelay.dmg" } else if cfg!(windows) {
         "PhotoRelay.exe"
     } else {
         "relay"
@@ -133,6 +133,9 @@ pub fn update() -> Result<bool> {
     let mut message = format!("{tag}/{file}\n").into_bytes();
     message.extend_from_slice(&data);
     public.verify_strict(&message, &sig)?;
+    #[cfg(target_os="macos")]
+    let path = std::env::current_dir()?.join("PhotoRelay.dmg");
+    #[cfg(not(target_os="macos"))]
     let path = std::env::current_exe()?;
     let tmp = path.with_extension("new");
     let mut out = fs::OpenOptions::new()
@@ -142,7 +145,9 @@ pub fn update() -> Result<bool> {
     out.write_all(&data)?;
     out.sync_all()?;
     drop(out);
-    #[cfg(unix)]
+    #[cfg(target_os="macos")]
+    fs::rename(tmp,path)?;
+    #[cfg(target_os="linux")]
     {
         use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(&tmp, fs::Permissions::from_mode(0o755))?;

@@ -1,14 +1,18 @@
 <!doctype html>
 <html lang="nl"><meta charset="utf-8"><title>PhotoRelay</title><link rel="stylesheet" href="style.css">
 <header><h1>PhotoRelay</h1><span id="status">Verbinden…</span></header>
-<main><section><div class="row"><h2>Ontvangen</h2><button id="open">Map openen ↗</button></div>
+<main><section id="pairing" hidden><h2>Mac koppelen</h2>
+<p>Kopieer deze aanvraag en voer op de pc Koppel-Mac.ps1 uit. Je privésleutel blijft op de Mac.</p>
+<label>Aanvraag · selecteer en druk op ⌘C<input type="text" readonly id="request"></label>
+<label>Antwoord van je pc<input type="text" placeholder="PR2.…" id="response"></label>
+<div class="row"><small id="pairmsg"></small><button id="pair">Koppelen</button></div></section><section><div class="row"><h2>Ontvangen</h2><button id="open">Map openen ↗</button></div>
 <div id="items"></div></section>
 <form><h2>Instellingen</h2>
 <label>Ontvangstmap<input required id="folder" type="text"></label>
 <label><input id="clipboard" type="checkbox"> Laatste foto kopiëren naar klembord</label>
 <label><input id="notify" type="checkbox"> Meldingen weergeven</label>
-<label><input id="autostart" type="checkbox"> Starten met Windows</label>
+<label><input id="autostart" type="checkbox"> <span id="startlabel">Starten met Windows</span></label>
 <label><input id="cleanup" type="checkbox"> Ongewijzigde foto’s verwijderen na <input type="number" id="days" min="1" max="3650" required> dagen</label>
 <div class="row"><small id="msg"></small><button>Opslaan</button></div></form>
-<footer>PhotoRelay 0.1.0 <span id="update"></span></footer></main>
+<footer>PhotoRelay 0.1.0 <span id="update"></span><button hidden id="install">Open update</button></footer></main>
 <script src="app.js"></script></html>
