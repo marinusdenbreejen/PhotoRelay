@@ -1,0 +1,10 @@
+[Unit]
+Description=Check signed PhotoRelay releases
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -ec 'if /opt/photorelay/relay update | grep -qx updated; then systemctl restart photorelay.service; fi'
+ProtectSystem=strict
+ReadWritePaths=/opt/photorelay
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=true

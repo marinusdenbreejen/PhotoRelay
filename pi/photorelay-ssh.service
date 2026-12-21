@@ -1,0 +1,15 @@
+[Unit]
+Description=PhotoRelay upload SSH
+After=network.target photorelay.service
+Wants=photorelay.service
+[Service]
+ExecStart=/usr/sbin/sshd -D -e -f /etc/photorelay/sshd_config
+Restart=on-failure
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/run/photorelay
+MemoryMax=180M
+TasksMax=24
+[Install]
+WantedBy=multi-user.target

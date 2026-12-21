@@ -1,0 +1,8 @@
+[Unit]
+Description=PhotoRelay daily update
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=1d
+RandomizedDelaySec=15min
+[Install]
+WantedBy=timers.target

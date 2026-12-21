@@ -1,0 +1,22 @@
+[Unit]
+Description=PhotoRelay receiver hub
+After=network.target
+[Service]
+User=photorelay
+Group=photorelay
+WorkingDirectory=/etc/photorelay
+ExecStart=/opt/photorelay/relay
+RuntimeDirectory=photorelay
+RuntimeDirectoryMode=0750
+UMask=0007
+Restart=on-failure
+RestartSec=3
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+PrivateDevices=true
+MemoryMax=180M
+TasksMax=24
+[Install]
+WantedBy=multi-user.target

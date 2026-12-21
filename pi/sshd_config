@@ -1,0 +1,19 @@
+Port 49221
+AddressFamily inet
+HostKey /etc/photorelay/host_key
+PidFile none
+AllowUsers photoin
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+UsePAM no
+AuthorizedKeysFile /etc/photorelay/phone.pub
+DisableForwarding yes
+PermitTTY no
+PermitUserRC no
+PermitUserEnvironment no
+MaxSessions 1
+MaxStartups 3
+LoginGraceTime 15
+ForceCommand /usr/bin/timeout 180 /opt/photorelay/relay send
