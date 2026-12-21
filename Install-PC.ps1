@@ -21,4 +21,13 @@ if($LASTEXITCODE -or $certs.Count -ne 2){throw 'Certificaataanvraag mislukt'}
 [IO.File]::WriteAllBytes("$dir\ca.der",[Convert]::FromBase64String($certs[1]))
 Set-Content "$dir\host.txt" 'pi.local' -Encoding ascii
 Copy-Item $exe "$dir\PhotoRelay.exe"
+$start=[Environment]::GetFolderPath('Programs')
+$shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut("$start\PhotoRelay.lnk")
+$shortcut.TargetPath="$dir\PhotoRelay.exe"
+$shortcut.WorkingDirectory=$dir
+$shortcut.Save()
+$reg='HKCU:\Software\Classes\AppUserModelId\nl.photorelay.desktop'
+New-Item $reg -Force | Out-Null
+New-ItemProperty $reg -Name DisplayName -Value PhotoRelay -Force | Out-Null
+New-ItemProperty $reg -Name IconUri -Value "$dir\PhotoRelay.exe" -Force | Out-Null
 Start-Process "$dir\PhotoRelay.exe" -WindowStyle Hidden -ArgumentList '--tray'

@@ -30,3 +30,7 @@ De broncode bevat geen apparaat- of privésleutels. De meegeleverde releasesleut
 
 Gebruik `cargo test --lib` en `cargo build --release --bin relay` op Linux of `cargo build --release --bin PhotoRelay` op Windows met Visual Studio C++ Build Tools. De Tauri-interface gebruikt lokale HTML, CSS en JavaScript zonder npm-build. Het Pi-proces gebruikt rustls en een afzonderlijke OpenSSH-instantie met ForceCommand. Het protocol bestaat uit een 32-bits big-endian lengte, fotobytes en één bevestigingsbyte (1 bij succes). Lege frames zijn een verbindingscontrole.
 
+
+## Releases
+
+Kies voor elke release een hoger versienummer in Cargo.toml en de interface. Gebruik na controle van de artefacten vanuit de projectmap `node sign-release.cjs MAP vX.Y.Z PRIVESLEUTEL`. De map bevat alleen de te publiceren binaries PhotoRelay.exe en relay. Bewaar de Ed25519 PKCS8 PEM-privésleutel afzonderlijk en gebruik een beveiligde back-up. Upload beide binaries met hun .sig-bestanden naar de overeenkomstige GitHub Release. De updater accepteert uitsluitend een hoger versienummer met een geldige handtekening voor dat bestand en die versie.
