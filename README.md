@@ -1,6 +1,17 @@
 # PhotoRelay
 
-Deel JPEG- en PNG-foto’s vanuit Apple Opdrachten met alle verbonden Windows-computers op je eigen netwerk. Een Raspberry Pi geeft de foto’s direct door. Geen webserver, externe tunnel of offline wachtrij. De Mac-versie volgt later.
+Deel JPEG- en PNG-foto’s vanuit Apple Opdrachten met alle verbonden Macs en Windows-computers op je eigen netwerk. Een Raspberry Pi geeft de foto’s direct door. Geen webserver, externe tunnel of offline wachtrij.
+
+## Mac installeren en koppelen
+
+1. Download **PhotoRelay.dmg** uit [GitHub Releases](https://github.com/marinusdenbreejen/PhotoRelay/releases). De zip is voor het ondertekenen van de iPhone-opdracht. Als die al werkt, laat je haar ongewijzigd.
+2. Open de DMG, sleep PhotoRelay naar Apps en start de app vanuit Apps. Deze universele app voor Apple Silicon en Intel heeft een ad-hoccodehandtekening en geen Apple-notarisatie. Vraag bij een blokkade van een beheerde Mac om goedkeuring van IT.
+3. Geef PhotoRelay toegang tot je lokale netwerk en desgewenst tot meldingen. Kopieer in het koppelvenster de aanvraag die begint met PR1. De privésleutel blijft in de afgeschermde map ~/Library/Application Support/PhotoRelay.
+4. Open PowerShell op de gekoppelde Windows-pc. Voer vanuit de repository `./Koppel-Mac.ps1 -Admin GEBRUIKER` uit met je bestaande SSH-beheernaam voor de Pi. Plak uitsluitend de aanvraag die je zelf op de Mac hebt aangemaakt. Het script gebruikt de vertrouwde SSH-verbinding van de pc en controleert de certificaatautoriteit.
+5. Plak het volledige PR2-antwoord van het Windows-klembord in het antwoordveld op de Mac en klik op **Koppelen**. Gebruik voor het overbrengen een vertrouwd kanaal. Zodra je **Verbonden** ziet, deel je een screenshot via **Naar computer**. Probeer ⌘V en controleer de ontvangstmap ~/Pictures/PhotoRelay.
+6. In de menubalk kun je de instellingen openen, de ontvangstmap kiezen en starten bij inloggen instellen. Standaard wist de app ongewijzigde ontvangen bestanden na zeven dagen. Bij meerdere foto's komt de laatste op het klembord.
+
+De Mac controleert dagelijks GitHub, downloadt een nieuwere DMG automatisch en controleert de PhotoRelay-handtekening. Klik vervolgens op **Open update**, sluit PhotoRelay af en vervang de app in Apps. De koppeling en instellingen blijven bewaard.
 
 ## Shortcut ondertekenen op je Mac
 
@@ -44,4 +55,4 @@ Gebruik `cargo test --lib` en `cargo build --release --bin relay` op Linux of `c
 
 ## Releases
 
-Kies voor elke release een hoger versienummer in Cargo.toml en de interface. Gebruik na controle van de artefacten vanuit de projectmap `node sign-release.cjs MAP vX.Y.Z PRIVESLEUTEL`. De map bevat alleen de te publiceren binaries PhotoRelay.exe en relay. Bewaar de Ed25519 PKCS8 PEM-privésleutel afzonderlijk en gebruik een beveiligde back-up. Upload beide binaries met hun .sig-bestanden naar de overeenkomstige GitHub Release. De updater accepteert uitsluitend een hoger versienummer met een geldige handtekening voor dat bestand en die versie.
+Kies voor elke release een hoger versienummer in Cargo.toml en de interface. Gebruik na controle van de artefacten vanuit de projectmap `node sign-release.cjs MAP vX.Y.Z PRIVESLEUTEL`. De map bevat PhotoRelay.exe, relay en PhotoRelay.dmg. Je kunt ook specifieke bestandsnamen meegeven na de privésleutel. Bewaar de Ed25519 PKCS8 PEM-privésleutel afzonderlijk en gebruik een beveiligde back-up. Upload beide binaries met hun .sig-bestanden naar de overeenkomstige GitHub Release. De updater accepteert uitsluitend een hoger versienummer met een geldige handtekening voor dat bestand en die versie.

@@ -8,7 +8,7 @@ async function refresh(){
  el('pairing').hidden=!s.request;
  el('install').hidden=!(s.mac && s.update==='Update beschikbaar');
  if(!init){
-   if(s.mac){el('startlabel').textContent='Starten bij inloggen';el('request').value=s.request||'';}
+   if(s.mac){document.title='PhotoRelay';el('startlabel').textContent='Starten bij inloggen';el('request').value=s.request||'';}
    for(const k of ['clipboard','cleanup','autostart','notify'])el(k).checked=s[k];
    for(const k of ['folder','days'])el(k).value=s[k];
    init=true;

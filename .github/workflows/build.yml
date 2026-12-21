@@ -15,8 +15,24 @@ jobs:
           cache-on-failure: true
       - run: cargo build --release --bin PhotoRelay --target aarch64-apple-darwin
       - run: cargo test --release --bin PhotoRelay --lib --target aarch64-apple-darwin
+        timeout-minutes: 5
       - run: cargo build --release --bin PhotoRelay --target x86_64-apple-darwin
       - run: bash mac-build.sh
+      - name: Smoke test on macOS
+        shell: bash
+        run: |
+          set -eu
+          export HOME="$(mktemp -d)"
+          stage/PhotoRelay.app/Contents/MacOS/PhotoRelay &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          sleep 10
+          base="$HOME/Library/Application Support/PhotoRelay"
+          if test -f "$base/startup-error.txt"; then cat "$base/startup-error.txt"; exit 1; fi
+          kill -0 "$pid"
+          test -s "$base/device.key"
+          test -s "$base/settings.json"
+          plutil -lint "$HOME/Library/LaunchAgents/nl.photorelay.desktop.plist"
       - uses: actions/upload-artifact@v4
         with:
           name: mac

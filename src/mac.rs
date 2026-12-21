@@ -74,5 +74,52 @@ mod mac_tests {
         request().unwrap();assert_eq!(k,fs::read("device.key").unwrap());
         assert!(accept("PR2.YWJj.YWJj").is_err());
         assert!(!Path::new("device.der").exists());
+        test_transfer();
+    }
+
+    fn test_transfer(){
+        use rcgen::{CertificateParams, KeyPair, IsCa, BasicConstraints, DnType};
+        use base64::{Engine, engine::general_purpose::STANDARD};
+        use rustls::{ServerConfig,ServerConnection,StreamOwned,server::WebPkiClientVerifier};
+        use std::{net::TcpListener,io::Read};
+
+        let authority=KeyPair::generate().unwrap();
+        let mut params=CertificateParams::default();
+        params.is_ca=IsCa::Ca(BasicConstraints::Unconstrained);
+        params.distinguished_name.push(DnType::CommonName,"Test CA");
+        let ca=params.self_signed(&authority).unwrap();
+        let mac=KeyPair::try_from(fs::read("device.key").unwrap().as_slice()).unwrap();
+        let leaf=CertificateParams::default().signed_by(&mac,&ca,&authority).unwrap();
+        let response=format!("PR2.{}.{}", STANDARD.encode(leaf.der().as_ref()),STANDARD.encode(ca.der().as_ref()));
+        accept(&response).unwrap();
+        assert!(request().unwrap().is_empty());
+        assert!(accept(&response).is_err());
+        fs::write("host.txt","127.0.0.1").unwrap();
+        let srv=KeyPair::generate().unwrap();
+        let tls=CertificateParams::new(vec!["127.0.0.1".to_string()]).unwrap()
+            .signed_by(&srv,&ca,&authority).unwrap();
+        let verifier=WebPkiClientVerifier::builder(Arc::new(roots().unwrap())).build().unwrap();
+        let cfg=ServerConfig::builder().with_client_cert_verifier(verifier).with_single_cert(
+            vec![tls.der().clone()],rustls::pki_types::PrivatePkcs8KeyDer::from(srv.serialize_der()).into()).unwrap();
+        let listener=TcpListener::bind("127.0.0.1:49222").unwrap();
+        let png=include_bytes!("../icons/icon.png");
+        let server=thread::spawn(move||{
+            let (sock,_)=listener.accept().unwrap();
+            sock.set_read_timeout(Some(Duration::from_secs(8))).unwrap();
+            let mut socket=StreamOwned::new(ServerConnection::new(Arc::new(cfg)).unwrap(),sock);
+            let mut ack=[0];
+            for payload in [&[][..],png.as_slice()]{
+                send(&mut socket,payload).unwrap();
+                socket.read_exact(&mut ack).unwrap();
+                assert_eq!(ack,[1]);
+            }
+        });
+        *STATE.lock().unwrap()=json!({"folder":"received","files":[],"clipboard":false,"notify":false});
+        let _=listen();
+        server.join().unwrap();
+        let state=state();
+        let path=state["files"][0]["path"].as_str().unwrap();
+        assert_eq!(fs::read(path).unwrap(),png);
+        assert_eq!(state["status"],"Verbonden");
     }
 }

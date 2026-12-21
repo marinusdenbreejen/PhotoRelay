@@ -281,7 +281,7 @@ mod app {
                     let _=APP.set(app.handle().clone());
                     let mut v=STATE.lock().unwrap();
                     v["mac"]=json!(true);
-                    v["request"]=json!(request()?);
+                    v["request"]=json!(request().map_err(|e|std::io::Error::other(e.to_string()))?);
                 }
                 let open = MenuItem::with_id(app, "open", "PhotoRelay openen", true, None::<&str>)?;
                 let folder = MenuItem::with_id(app, "folder", "Ontvangstmap", true, None::<&str>)?;
