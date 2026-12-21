@@ -1,0 +1,11 @@
+target/
+*.key
+*.pem
+*.p12
+*.crt
+*.csr
+*.env
+*.pub
+*.exe
+*.zip
+*.sig

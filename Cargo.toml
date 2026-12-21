@@ -1,0 +1,25 @@
+[package]
+name = "photorelay"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+
+[dependencies]
+rustls = { version = "0.23", default-features = false, features = ["std","ring"] }
+base64 = "0.22"
+sha2 = "0.10"
+serde_json = "1"
+ureq = {version="2", default-features=false, features=["tls"]}
+ed25519-dalek = "2"
+
+[target.'cfg(windows)'.dependencies]
+tauri = { version="2", features=["tray-icon","image-png"] }
+arboard = "3"
+image = { version="0.25", default-features=false, features=["jpeg","png"] }
+winreg = "0.55"
+winrt-notification = "0.5"
+directories = "6"
+tauri-plugin-single-instance = "2"
+
+[target.'cfg(windows)'.build-dependencies]
+tauri-build = "2"
